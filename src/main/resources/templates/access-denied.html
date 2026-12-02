@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Доступ запрещён — NextStep</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+<main class="auth-shell">
+    <section class="auth-card denied-card">
+        <div class="status-code">403</div>
+        <h1>Недостаточно прав</h1>
+        <p class="subtitle">Ваша роль не позволяет выполнить это действие. Обратитесь к администратору или вернитесь к доступным разделам.</p>
+        <div class="actions">
+            <a class="button-link" th:href="@{/}">На главную</a>
+            <form th:action="@{/logout}" method="post">
+                <button class="secondary" type="submit">Выйти</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

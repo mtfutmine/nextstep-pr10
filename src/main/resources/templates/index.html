@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NextStep — панель управления</title><link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="page hero">
+    <section class="card-grid">
+        <a class="nav-card" th:href="@{/internships}"><b>Стажировки</b><span>Вакансии, компании и условия</span></a>
+        <a class="nav-card" sec:authorize="hasRole('ADMIN')" th:href="@{/users}"><b>Пользователи</b><span>Учётные записи и права доступа</span></a>
+        <a class="nav-card" th:href="@{/companies}"><b>Компании</b><span>Таблица компаний</span></a>
+        <a class="nav-card" th:href="@{/cities}"><b>Города</b><span>Таблица городов</span></a>
+        <a class="nav-card" th:href="@{/directions}"><b>Направления</b><span>Таблица направлений</span></a>
+        <a class="nav-card" sec:authorize="hasRole('ADMIN')" th:href="@{/roles}"><b>Роли</b><span>Роли и права пользователей</span></a>
+        <a class="nav-card" th:href="@{/applications}"><b>Заявки</b><span>Отклики и их статусы</span></a>
+        <a class="nav-card" sec:authorize="hasAnyRole('APPLICANT','ADMIN')" th:href="@{/favorites}"><b>Избранное</b><span>Сохранённые стажировки</span></a>
+    </section>
+</main>
+</body>
+</html>

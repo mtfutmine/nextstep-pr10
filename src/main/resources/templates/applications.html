@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Отклики — NextStep</title><link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="page"><div class="page-heading"><div><p class="eyebrow">Таблица</p><h1>Заявки</h1></div><div class="form-actions"><a class="primary" sec:authorize="hasRole('ADMIN')" th:href="@{/applications/new}">Добавить</a><a class="small-button" th:href="@{/internships}">Выбрать стажировку</a></div></div>
+    <div class="table-shell"><table><thead><tr><th>ID</th><th>Пользователь</th><th>Стажировка</th><th>Дата</th><th>Статус</th><th>Действия</th></tr></thead>
+    <tbody><tr th:each="item : ${applications}"><td th:text="${item.id}"></td><td th:text="${item.username}"></td><td th:text="${item.internshipTitle}"></td><td th:text="${#temporals.format(item.applicationDate, 'dd.MM.yyyy HH:mm')}"></td><td><span class="status" th:text="${item.status}"></span></td>
+        <td class="actions">
+            <form sec:authorize="hasAnyRole('EMPLOYER','ADMIN')" th:action="@{/applications/{id}/status(id=${item.id})}" method="post"><select name="status"><option value="pending">В ожидании</option><option value="approved">Одобрена</option><option value="rejected">Отклонена</option></select><button type="submit">Обновить</button></form>
+            <a class="small-button" sec:authorize="hasRole('ADMIN')" th:href="@{/applications/{id}/edit(id=${item.id})}">Изменить</a>
+            <form sec:authorize="hasAnyRole('APPLICANT','ADMIN')" th:action="@{/applications/{id}/delete(id=${item.id})}" method="post"><button class="danger" type="submit">Удалить</button></form>
+        </td></tr><tr th:if="${#lists.isEmpty(applications)}"><td colspan="6" class="empty">Откликов пока нет</td></tr></tbody></table></div>
+</main>
+</body>
+</html>

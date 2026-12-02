@@ -1,0 +1,6 @@
+target
+.m2repo
+.idea
+.git
+*.log
+*.dump

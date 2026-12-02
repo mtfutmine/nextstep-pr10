@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header class="topbar" th:fragment="navbar">
+    <a class="brand" th:href="@{/}">NextStep</a>
+    <nav>
+        <a th:href="@{/internships}">Стажировки</a>
+        <a th:href="@{/companies}">Компании</a>
+        <a th:href="@{/cities}">Города</a>
+        <a th:href="@{/directions}">Направления</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/roles}">Роли</a>
+        <a sec:authorize="hasAnyRole('APPLICANT','EMPLOYER','ADMIN')" th:href="@{/applications}">Отклики</a>
+        <a sec:authorize="hasAnyRole('APPLICANT','ADMIN')" th:href="@{/favorites}">Избранное</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/users}">Пользователи</a>
+        <a th:href="@{/swagger-ui.html}">API</a>
+    </nav>
+    <div class="account">
+        <span sec:authentication="name"></span>
+        <form th:action="@{/logout}" method="post"><button class="link-button" type="submit">Выйти</button></form>
+    </div>
+</header>
+</body>
+</html>

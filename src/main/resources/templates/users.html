@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Пользователи — NextStep</title><link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="page"><div class="page-heading"><div><p class="eyebrow">Таблица</p><h1>Пользователи</h1></div><a class="primary" th:href="@{/users/new}">Добавить</a></div>
+    <div class="table-shell"><table><thead><tr><th>ID</th><th>Логин</th><th>Роль</th><th>Компания</th><th>Резюме</th><th>Действия</th></tr></thead>
+    <tbody><tr th:each="item : ${users}"><td th:text="${item.id}"></td><td><b th:text="${item.username}"></b></td><td><span class="status" th:text="${item.roleName}"></span></td><td th:text="${item.companyName ?: '—'}"></td><td><a th:if="${item.resumeLink}" th:href="${item.resumeLink}">Открыть</a><span th:unless="${item.resumeLink}">—</span></td><td class="actions"><a class="small-button" th:href="@{/users/{id}/edit(id=${item.id})}">Изменить</a><form th:action="@{/users/{id}/delete(id=${item.id})}" method="post"><button class="danger" type="submit">Удалить</button></form></td></tr></tbody></table></div>
+</main>
+</body>
+</html>

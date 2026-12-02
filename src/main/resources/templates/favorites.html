@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Избранное — NextStep</title><link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="page"><div class="page-heading"><div><p class="eyebrow">Таблица</p><h1>Избранное</h1></div><div class="form-actions"><a class="primary" sec:authorize="hasRole('ADMIN')" th:href="@{/favorites/new}">Добавить</a><a class="small-button" th:href="@{/internships}">Выбрать стажировку</a></div></div>
+    <div class="table-shell"><table><thead><tr><th>ID</th><th>Пользователь</th><th>Стажировка</th><th>Действие</th></tr></thead>
+    <tbody><tr th:each="item : ${favorites}"><td th:text="${item.id}"></td><td th:text="${item.username}"></td><td th:text="${item.internshipTitle}"></td><td class="actions"><a class="small-button" sec:authorize="hasRole('ADMIN')" th:href="@{/favorites/{id}/edit(id=${item.id})}">Изменить</a><form th:action="@{/favorites/{id}/delete(id=${item.id})}" method="post"><button class="danger" type="submit">Удалить</button></form></td></tr>
+    <tr th:if="${#lists.isEmpty(favorites)}"><td colspan="4" class="empty">В избранном пока ничего нет</td></tr></tbody></table></div>
+</main>
+</body>
+</html>

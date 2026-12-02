@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрация — NextStep</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+<main class="auth-shell">
+    <section class="auth-card">
+        <div class="brand">NextStep</div>
+        <h1>Регистрация</h1>
+        <p class="subtitle">Создайте аккаунт соискателя или работодателя.</p>
+
+        <div class="notice error" th:if="${registrationError}" th:text="${registrationError}"></div>
+
+        <form th:action="@{/registration}" th:object="${registrationRequest}" method="post">
+            <label for="username">Логин</label>
+            <input id="username" type="text" th:field="*{username}" autocomplete="username" required>
+            <small class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></small>
+
+            <label for="password">Пароль</label>
+            <input id="password" type="password" th:field="*{password}" autocomplete="new-password" required>
+            <small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+
+            <label for="role">Роль</label>
+            <select id="role" th:field="*{role}">
+                <option value="applicant">Соискатель</option>
+                <option value="employer">Работодатель</option>
+            </select>
+            <small class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></small>
+
+            <button type="submit">Создать аккаунт</button>
+        </form>
+
+        <p class="footer-link">Уже зарегистрированы? <a th:href="@{/login}">Войти</a></p>
+    </section>
+</main>
+</body>
+</html>

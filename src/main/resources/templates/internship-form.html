@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Стажировка — NextStep</title><link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+<main class="page narrow">
+    <p class="eyebrow">Редактор</p><h1 th:text="${editId == null ? 'Новая стажировка' : 'Изменение стажировки'}"></h1>
+    <form class="form-card" th:object="${internship}" th:action="${editId == null} ? @{/internships/new} : @{/internships/{id}/edit(id=${editId})}" method="post">
+        <div class="error-box" th:if="${#fields.hasAnyErrors()}"><p th:each="error : ${#fields.allErrors()}" th:text="${error}"></p></div>
+        <label>Название<input type="text" th:field="*{title}" required></label>
+        <div class="form-grid">
+            <label>Компания<select th:field="*{companyId}" required><option value="">Выберите компанию</option><option th:each="item : ${companies}" th:value="${item.id}" th:text="${item.name}"></option></select></label>
+            <label>Город<select th:field="*{cityId}" required><option value="">Выберите город</option><option th:each="item : ${cities}" th:value="${item.id}" th:text="${item.name}"></option></select></label>
+            <label>Направление<select th:field="*{directionId}" required><option value="">Выберите направление</option><option th:each="item : ${directions}" th:value="${item.id}" th:text="${item.name}"></option></select></label>
+            <label>Зарплата<input type="number" min="0" th:field="*{salary}"></label>
+        </div>
+        <label>Описание<textarea rows="5" th:field="*{description}"></textarea></label>
+        <div class="form-actions"><button type="submit">Сохранить</button><a class="small-button" th:href="@{/internships}">Отмена</a></div>
+    </form>
+</main>
+</body>
+</html>
