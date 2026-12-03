@@ -12,6 +12,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -25,6 +28,7 @@ public class SecurityDataInitializer implements ApplicationRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JdbcTemplate jdbcTemplate;
+    private final DataSource dataSource;
 
     @Value("${app.security.admin-username:admin}")
     private String adminUsername;
@@ -33,11 +37,13 @@ public class SecurityDataInitializer implements ApplicationRunner {
     private String adminPassword;
 
     public SecurityDataInitializer(RoleRepository roleRepository, UserRepository userRepository,
-                                   PasswordEncoder passwordEncoder, JdbcTemplate jdbcTemplate) {
+                                   PasswordEncoder passwordEncoder, JdbcTemplate jdbcTemplate,
+                                   DataSource dataSource) {
         this.roleRepository = roleRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jdbcTemplate = jdbcTemplate;
+        this.dataSource = dataSource;
     }
 
     @Override
@@ -51,12 +57,22 @@ public class SecurityDataInitializer implements ApplicationRunner {
                 .filter(user -> !BCRYPT_HASH.matcher(user.getPassword()).matches())
                 .forEach(user -> user.setPassword(passwordEncoder.encode(user.getPassword())));
 
-        if (!userRepository.existsByUsername(adminUsername)) {
-            Role adminRole = roleRepository.findByNameIgnoreCase("admin").orElseThrow();
-            User admin = new User();
+        Role adminRole = roleRepository.findByNameIgnoreCase("admin").orElseThrow();
+        User admin = userRepository.findByUsername(adminUsername).orElseGet(User::new);
+        boolean adminChanged = admin.getId() == null;
+
+        if (adminChanged) {
             admin.setUsername(adminUsername);
+        }
+        if (admin.getPassword() == null || !passwordEncoder.matches(adminPassword, admin.getPassword())) {
             admin.setPassword(passwordEncoder.encode(adminPassword));
+            adminChanged = true;
+        }
+        if (admin.getRole() == null || !"admin".equalsIgnoreCase(admin.getRole().getName())) {
             admin.setRole(adminRole);
+            adminChanged = true;
+        }
+        if (adminChanged) {
             userRepository.save(admin);
         }
     }
@@ -70,8 +86,19 @@ public class SecurityDataInitializer implements ApplicationRunner {
     }
 
     private void synchronizeIdentitySequence(String tableName) {
+        if (!isPostgreSql()) {
+            return;
+        }
         String sql = "SELECT setval(pg_get_serial_sequence('" + tableName + "', 'id'), "
                 + "COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM " + tableName;
         jdbcTemplate.queryForObject(sql, Long.class);
+    }
+
+    private boolean isPostgreSql() {
+        try (Connection connection = dataSource.getConnection()) {
+            return connection.getMetaData().getDatabaseProductName().toLowerCase().contains("postgresql");
+        } catch (SQLException exception) {
+            throw new IllegalStateException("Не удалось определить тип базы данных", exception);
+        }
     }
 }
